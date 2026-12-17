@@ -130,6 +130,7 @@ shutil
 signtool
 snapcore
 snapcraft
+soname
 soupsieve
 sphinxcontrib
 splitlines

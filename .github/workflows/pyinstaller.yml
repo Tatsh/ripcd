@@ -40,7 +40,8 @@ jobs:
             '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_INSTALL_PREFIX="${prefix}" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5
           cmake --build "${src}/build" --target install
-          lib=$(find "${prefix}/lib" -name 'libdiscid.*.dylib' -type f | head -1)
+          # discid loads the library by its soname.
+          lib="${prefix}/lib/libdiscid.0.dylib"
           echo "${lib}: $(lipo -archs "${lib}")"
           lipo "${lib}" -verify_arch arm64 x86_64
           echo "DISCID_LIB=${lib}" >> "$GITHUB_ENV"
