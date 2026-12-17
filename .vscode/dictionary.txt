@@ -82,6 +82,7 @@ musicbrainz
 musicbrainzngs
 myproject
 mypy
+mypyc
 namedtuples
 niquests
 noone
