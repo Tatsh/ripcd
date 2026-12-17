@@ -27,6 +27,51 @@ jobs:
         uses: 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         with:
           python-version: '3.13'
+      # Homebrew libdiscid has arm64 only; the universal2 binary needs both architectures.
+      - if: runner.os == 'macOS'
+        name: 'Build libdiscid (macOS)'
+        run: |
+          prefix="${RUNNER_TEMP}/libdiscid"
+          src="${RUNNER_TEMP}/libdiscid-src"
+          mkdir -p "${src}"
+          url=$(curl -fsSL https://formulae.brew.sh/api/formula/libdiscid.json | jq -r .urls.stable.url)
+          curl -fsSL "${url}" | tar -xzf - -C "${src}" --strip-components 1
+          cmake -S "${src}" -B "${src}/build" -DCMAKE_BUILD_TYPE=Release \
+            '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_INSTALL_PREFIX="${prefix}" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build "${src}/build" --target install
+          lib=$(find "${prefix}/lib" -name 'libdiscid.*.dylib' -type f | head -1)
+          echo "${lib}: $(lipo -archs "${lib}")"
+          lipo "${lib}" -verify_arch arm64 x86_64
+          echo "DISCID_LIB=${lib}" >> "$GITHUB_ENV"
+        shell: 'bash'
+      - if: runner.os == 'Windows' && runner.arch == 'X64'
+        name: 'Install libdiscid (Windows x64)'
+        run: |
+          $version = '0.6.5'
+          $url = "https://github.com/metabrainz/libdiscid/releases/download/v${version}/libdiscid-${version}-win.zip"
+          Invoke-WebRequest -Uri $url -OutFile libdiscid.zip
+          Expand-Archive libdiscid.zip -DestinationPath libdiscid
+          Copy-Item "libdiscid\libdiscid-${version}-win\x64\discid.dll" .
+        shell: 'pwsh'
+      - if: runner.os == 'Windows' && runner.arch == 'ARM64' && github.ref_type != 'tag'
+        name: 'Cache libdiscid (Windows ARM64)'
+        id: cache-libdiscid-arm64
+        uses: 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        with:
+          key: 'libdiscid-0.6.5-win-arm64'
+          path: 'discid.dll'
+      - if: runner.os == 'Windows' && runner.arch == 'ARM64' && steps.cache-libdiscid-arm64.outputs.cache-hit != 'true'
+        name: 'Build libdiscid (Windows ARM64)'
+        run: |
+          $version = '0.6.5'
+          $url = "https://github.com/metabrainz/libdiscid/releases/download/v${version}/libdiscid-${version}.tar.gz"
+          Invoke-WebRequest -Uri $url -OutFile libdiscid.tar.gz
+          tar xzf libdiscid.tar.gz
+          cmake -S "libdiscid-${version}" -B libdiscid-build -A ARM64
+          cmake --build libdiscid-build --config Release
+          Copy-Item "libdiscid-build\Release\discid.dll" .
+        shell: 'pwsh'
       - if: runner.os == 'macOS'
         name: 'Prepare universal2 build'
         run: |
@@ -265,9 +310,16 @@ jobs:
                   cat version-info.txt
               fi
               echo "Building executable for '${script_name}'..."
+              discid_args=()
+              if [[ "$OSTYPE" == darwin* ]]; then
+                  discid_args=(--add-binary "${DISCID_LIB}:.")
+              elif [[ -f discid.dll ]]; then
+                  discid_args=(--add-binary "discid.dll;.")
+              fi
               uv run --no-sync pyinstaller --log-level ERROR --onefile -n "${script_name}" --optimize 1 \
                 --hidden-import colorlog \
                 --collect-data binaryornot \
+                "${discid_args[@]}" \
                 -y --version-file version-info.txt \
                 "${target_arch_args[@]}" \
                 temp_script.py
