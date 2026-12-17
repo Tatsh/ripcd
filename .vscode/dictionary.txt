@@ -4,6 +4,8 @@ anyio
 appdir
 appimage
 appinfo
+archflags
+archs
 asyncio
 autodoc
 autouse
@@ -23,12 +25,14 @@ commitizen
 conftest
 coveragerc
 coverallsapp
+cpython
 ctypes
 dashcam
 dataclasses
 datatable
 datatables
 debugpy
+delocate
 discid
 docstrings
 doctree
@@ -40,6 +44,7 @@ endswith
 esac
 esbenp
 esbonio
+extractall
 filevers
 flathub
 foxundermoon
@@ -47,6 +52,8 @@ functools
 globaltoc
 gnudb
 handoff
+hashlib
+hexdigest
 hoverxref
 htmlcov
 intersphinx
@@ -59,12 +66,14 @@ kwargs
 lastexitcode
 launchable
 lextudio
+libcrypto
 libdiscid
 libera
 libjsonnet
 librsvg
 libsonnet
 linters
+lipo
 manylinux
 mktemp
 monkeypatch
@@ -83,7 +92,6 @@ numpy
 numpydoc
 onefile
 oneline
-ostype
 pathlib
 pavelzw
 pipx
@@ -107,6 +115,7 @@ ripcd
 ripgreprc
 rstcheck
 rsvg
+rustup
 sbclaude
 schemafile
 sdist
@@ -114,11 +123,13 @@ setattr
 shellcheck
 shellformat
 shopt
+shutil
 signtool
 snapcore
 snapcraft
 soupsieve
 sphinxcontrib
+splitlines
 statusline
 syft
 tatsh
@@ -132,6 +143,9 @@ ubyte
 udvare
 undraft
 undrafted
+urllib
+urlopen
+urlretrieve
 useragent
 vendored
 venv
